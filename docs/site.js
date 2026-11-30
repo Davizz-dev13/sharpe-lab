@@ -42,3 +42,5 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+// Sobreventa: antes "RSI 30" en el menú (la URL /rsi30/ no cambia)
+document.addEventListener("DOMContentLoaded",function(){document.querySelectorAll('a[href="/sharpe-lab/rsi30/"]').forEach(function(a){if(a.textContent.trim()==="RSI 30")a.textContent="Sobreventa"})});
