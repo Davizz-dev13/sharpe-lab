@@ -466,6 +466,7 @@ def export_json(df: pd.DataFrame, sel: pd.DataFrame, res: dict, out: Path, rules
             "dates": [str(i.date()) for i in eq.index[::step]],
             "equity": [round(float(v), 4) for v in eq.values[::step]],
             "bh_equity": [round(float(v), 4) for v in b.values[::step]],
+            "curves": {rn: [round(float(v), 4) for v in d[rn][0].values[::step]] for rn in rules},
             "trades": [{kk: (round(float(vv), 4) if isinstance(vv, (float, np.floating)) else vv) for kk, vv in tr.items()} for tr in trades],
             "stats": df[(df.asset == t) & (df.tf == tf) & (df.rule.isin(rules + ["Buy & hold"])) & (~df.scale_in)]
                      [["half", "rule", "CAGR", "Sharpe", "MaxDD", "TimeInMarket", "Trades", "WinRate"]]
