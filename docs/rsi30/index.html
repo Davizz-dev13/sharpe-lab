@@ -45,6 +45,9 @@
   th { background:var(--text); color:var(--bg); font-family:'CMU',Georgia,serif; font-weight:400; font-size:10.5px; letter-spacing:.03em; }
   td.n, th.n { text-align:right; }
   tr.hl td { font-weight:600; }
+  #stats tbody tr { cursor:pointer; }
+  #stats tbody tr:hover td { background:rgba(26,63,139,.06); }
+  #stats tr.sel td { background:rgba(26,63,139,.12); }
   .pos { color:#2d6a3e; } .neg { color:#a8322d; }
   a { color:var(--accent); }
   .stratnav { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 4px; }
@@ -82,7 +85,7 @@
     <div class="controls" id="asset-btns"></div>
     <div id="asset-warn"></div>
     <h2 id="tbl-title">Resultados</h2>
-    <p class="note">Primera mitad (IS) y segunda mitad (fuera de muestra) por separado; cada mitad empieza sin posición. «Tiempo dentro» es la fracción de días con posición.</p>
+    <p class="note">Primera mitad (IS) y segunda mitad (fuera de muestra) por separado; cada mitad empieza sin posición. «Tiempo dentro» es la fracción de días con posición. Pulsa una fila para ver esa regla en el gráfico.</p>
     <div class="tbl-wrap"><table id="stats"></table></div>
   </div>
 
@@ -136,11 +139,12 @@ function render(k) {
     warn.innerHTML = '<p class="warn"><b>Aquí no funciona.</b> En la segunda mitad (fuera de muestra) la regla rinde ' + pct(st.CAGR) + ' anual frente a ' + pct(bh.CAGR) + ' del buy &amp; hold, con Sharpe ' + num(st.Sharpe) + ' frente a ' + num(bh.Sharpe) + '. Se muestra para que se vea, no para usarla.</p>';
   } else warn.innerHTML = '';
   document.getElementById('tbl-title').textContent = 'Resultados · ' + (NAMES[asset] || asset) + ' (diario, corte en ' + s.split + ')';
-  const rows = (s.stats || []).slice().sort((a, b) => (a.half === b.half ? 0 : a.half === 'IS' ? -1 : 1));
-  document.getElementById('stats').innerHTML = '<thead><tr><th>Mitad</th><th>Regla</th><th class="n">CAGR</th><th class="n">Sharpe</th><th class="n">Max DD</th><th class="n">Tiempo dentro</th><th class="n">Operaciones</th><th class="n">Aciertos</th></tr></thead><tbody>' +
-    rows.map(r => '<tr' + (r.half === 'OOS' && r.rule === main ? ' class="hl"' : '') + '><td>' + (r.half === 'IS' ? 'IS' : 'Fuera de muestra') + '</td><td>' + ruleEs(r.rule) + '</td><td class="n ' + (r.CAGR >= 0 ? 'pos' : 'neg') + '">' + pct(r.CAGR) + '</td><td class="n">' + num(r.Sharpe) + '</td><td class="n neg">' + pct(r.MaxDD) + '</td><td class="n">' + pct(r.TimeInMarket, 0) + '</td><td class="n">' + (r.Trades == null ? '–' : r.Trades) + '</td><td class="n">' + (r.WinRate == null ? '–' : pct(r.WinRate, 0)) + '</td></tr>').join('') + '</tbody>';
   const rules = allRules();
   if (!SEL) SEL = new Set(rules);
+  const rows = (s.stats || []).slice().sort((a, b) => (a.half === b.half ? 0 : a.half === 'IS' ? -1 : 1));
+  document.getElementById('stats').innerHTML = '<thead><tr><th>Mitad</th><th>Regla</th><th class="n">CAGR</th><th class="n">Sharpe</th><th class="n">Max DD</th><th class="n">Tiempo dentro</th><th class="n">Operaciones</th><th class="n">Aciertos</th></tr></thead><tbody>' +
+    rows.map(r => { const cls = ((r.half === 'OOS' && r.rule === main) ? 'hl' : '') + (SEL.has(r.rule) && curveOf(s, r.rule) ? ' sel' : ''); return '<tr data-r="' + r.rule + '"' + (cls ? ' class="' + cls.trim() + '"' : '') + '><td>' + (r.half === 'IS' ? 'IS' : 'Fuera de muestra') + '</td><td>' + ruleEs(r.rule) + '</td><td class="n ' + (r.CAGR >= 0 ? 'pos' : 'neg') + '">' + pct(r.CAGR) + '</td><td class="n">' + num(r.Sharpe) + '</td><td class="n neg">' + pct(r.MaxDD) + '</td><td class="n">' + pct(r.TimeInMarket, 0) + '</td><td class="n">' + (r.Trades == null ? '–' : r.Trades) + '</td><td class="n">' + (r.WinRate == null ? '–' : pct(r.WinRate, 0)) + '</td></tr>'; }).join('') + '</tbody>';
+  document.querySelectorAll('#stats tbody tr').forEach(tr => tr.onclick = () => { const r = tr.dataset.r; if (!curveOf(s, r)) return; SEL = new Set([r]); render(cur); const p = document.getElementById('rule-btns'); if (p) p.scrollIntoView({behavior: 'smooth', block: 'start'}); });
   const rb = document.getElementById('rule-btns');
   rb.innerHTML = rules.map((r, i) => '<button class="rb' + (SEL.has(r) ? ' active' : '') + '" data-r="' + r + '" style="border-left-color:' + RCOL[i % RCOL.length] + '"' + (curveOf(s, r) ? '' : ' disabled title="Sin datos de esta curva todavía"') + '>' + ruleEs(r) + '</button>').join('');
   rb.querySelectorAll('button').forEach(b => b.onclick = () => { const r = b.dataset.r; if (SEL.has(r)) { if (SEL.size > 1) SEL.delete(r); } else SEL.add(r); render(cur); });
@@ -168,4 +172,3 @@ fetch('rsi30.json').then(r => r.json()).then(d => {
 </script>
 </body>
 </html>
-
