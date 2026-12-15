@@ -1,4 +1,4 @@
-# Quant Terminal
+# Sharpe Lab
 
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Datos](https://img.shields.io/badge/datos-yfinance-green)
@@ -6,7 +6,7 @@
 
 Descarga datos diarios, calcula métricas y señales de trading sistemático, manda alertas a Telegram y lleva el seguimiento de cada estrategia en un dashboard que se actualiza cada noche.
 
-**[Ver el dashboard en vivo](https://davizz-dev13.github.io/sharpe-lab/)**
+**[Sharpe Lab: estrategias, optimizador y backtests](https://davizz-dev13.github.io/sharpe-lab/)**
 
 
 ## Qué hace
